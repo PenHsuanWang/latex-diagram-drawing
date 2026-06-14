@@ -76,8 +76,13 @@ If you are new to LaTeX, follow these steps to compile the included examples (C4
       ```bash
       pdflatex -interaction=nonstopmode sequence-example.tex
       ```
+    - To view the Mermaid vs LaTeX layout comparison:
+      ```bash
+      pdflatex -interaction=nonstopmode layout-comparison.tex
+      ```
+    *(See `examples/layout-comparison.md` for a detailed explanation of why this project avoids algorithmic layouts like Mermaid).*
 4.  **Check the output**:
-    - Once the command finishes, look for `c4-example.pdf` or `sequence-example.pdf` in the same `examples` folder.
+    - Once the command finishes, look for the generated `.pdf` file in the same `examples` folder.
     - Open the generated PDF to see your architectural or sequence diagram!
 
 ## The Step by Step Guide

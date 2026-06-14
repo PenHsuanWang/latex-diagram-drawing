@@ -1,0 +1,33 @@
+\documentclass[margin=20pt]{standalone}
+\usepackage{../modern-c4-style}
+
+\begin{document}
+\begin{tikzpicture}[auto, >=stealth]
+
+    % 1. Central Axis: Place User and API Gateway in the center
+    \node[c4_person]  (user) at (0, 0) {User};
+    \node[c4_system]  (api)  [below=2cm of user] {API Gateway};
+    
+    % 2. Absolute Control: Anchor DB firmly below the API Gateway
+    \node[c4_database] (db)  [below=4cm of api] {Database};
+    
+    % 3. Symmetrical Layout: Push services to the left and right of the API
+    \node[c4_container] (auth)  [left=2cm of api] {Auth Service};
+    \node[c4_container] (order) [right=2cm of api] {Order Service};
+
+    % 3.5 Add Extra Node while maintaining symmetry
+    \node[c4_external] (extra) [below right=2cm and 1cm of order] {Extra Monitoring};
+
+    % 4. Routing Lines
+    \draw[c4_rel] (user) -- (api);
+    \draw[c4_rel] (api) -- (auth);
+    \draw[c4_rel] (api) -- (order);
+    
+    \draw[c4_rel] (api.south east) edge[bend right=40] node[below, sloped] {Metrics} (extra.south west);
+    
+    % Use |- to draw elegant orthogonal (right-angle) lines
+    \draw[c4_rel] (auth.south) |- (db.west); 
+    \draw[c4_rel] (order.south) |- (db.east); 
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,51 @@
+\documentclass[margin=20pt]{standalone}
+\usepackage{../modern-c4-style}
+
+\begin{document}
+\begin{tikzpicture}[auto, >=stealth]
+
+    % --- 1. Define the Spatial Grid ---
+    
+    % Column 1: Entry & Exit
+    \node[c4_person] (client) at (0, 0) {Mobile Client};
+    \node[c4_system] (notif)  at (0, -6) {Notification Service};
+
+    % Column 2: Hubs / Routers
+    \node[c4_system]    (api)   at (5, 0) {API Gateway};
+    \node[c4_container] (kafka) at (5, -6) {Kafka Event Bus};
+
+    % Column 3: Core Microservices
+    % We use explicit coordinates to stack them neatly on the right
+    \node[c4_container] (order)     at (11, 0) {Order Service};
+    \node[c4_container] (inventory) at (11, 2) {Inventory Service};
+    \node[c4_container] (payment)   at (11, -2) {Payment Service};
+
+    % --- 2. Route the Lines Surgically ---
+    
+    % Client to API
+    \draw[c4_rel] (client) -- node[above] {REST} (api);
+    
+    % API to Services
+    % Using |- (vertical then horizontal) for clean right-angles
+    \draw[c4_rel] (api.east) |- (inventory.west);
+    \draw[c4_rel] (api.east) -- (order.west);
+    \draw[c4_rel] (api.east) |- (payment.west);
+    
+    % Services to Event Bus
+    % Anchoring specific points to prevent lines overlapping
+    \draw[c4_rel] (order.south) -- node[right, near start] {Order Created} (kafka.north east);
+    
+    % Use curved paths or right angles for external services to reach the bus cleanly
+    \draw[c4_rel] (payment.south) |- node[below, near start] {Payment Success} (kafka.east);
+    
+    % Event Bus to Notification
+    \draw[c4_rel] (kafka) -- node[above] {Consume} (notif);
+    
+    % --- 3. The Feedback Loop (The Mermaid Killer) ---
+    % We draw a line out the left side of Notification, go up externally, and into the Client
+    \draw[c4_rel] (notif.west) 
+        -| ++(-2, 3) % Move left 2cm, then up 3cm
+        |- node[above, near start] {Push/Email Alert} (client.west); % Then up to client's level and right into it
+
+\end{tikzpicture}
+\end{document}

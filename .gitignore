@@ -1,0 +1,20 @@
+# LaTeX
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.pdf
+*.png
+
+# Except for the examples folder's PDFs and PNGs which are used for documentation
+!examples/*.pdf
+!examples/*.png
+
+# Except for the root images
+!*.png
+
+# OS-specific files
+.DS_Store
+Thumbs.db
