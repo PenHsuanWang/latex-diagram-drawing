@@ -1,0 +1,49 @@
+\documentclass[margin=20pt]{standalone}
+\usepackage{../modern-seq-style}
+
+\begin{document}
+\begin{tikzpicture}[auto]
+    \def\seqheight{15}
+    
+    \seqactor{user}{Client / Reviewer}{0}
+    \seqactor{api}{FastAPI Router}{4}
+    \seqactor{orch}{OrchestratorService}{9}
+    \seqactor{db}{Checkpointer (PG)}{14}
+
+    \seqactivate{api}{1}{14}
+    \seqmessage{user}{api}{1. POST /api/v1/critique (enable\_hitl=true)}{1}
+    
+    \seqactivate{orch}{1.5}{5.5}
+    \seqmessage{api}{orch}{2. run(state)}{1.5}
+    
+    % Loop simulated
+    \draw[->, thick, draw=SeqMsg] (orch |- 0, -2.5) -- ++(2, 0) -- node[right, font=\sffamily\scriptsize, text=DocText, align=left] {3. ReAct Loops execute\\(max\_iterations reached)} ++(0, -1) -- (orch |- 0, -3.5);
+    
+    \seqactivate{db}{4}{5}
+    \seqmessage{orch}{db}{4. save(status='paused\_for\_hitl')}{4}
+    \seqreturn{db}{orch}{5. OK}{5}
+    
+    \seqreturn{orch}{api}{6. return state (paused)}{5.5}
+    \seqreturn{api}{user}{7. 200 OK + review\_url}{6}
+    
+    % HITL Resume
+    \seqmessage{user}{api}{8. POST /sessions/\{id\}/resume (action='revise')}{8}
+    
+    \seqactivate{db}{8.5}{9.5}
+    \seqmessage{api}{db}{9. get(session\_id)}{8.5}
+    \seqreturn{db}{api}{10. OrchestratorState}{9.5}
+    
+    \seqactivate{orch}{10}{12.5}
+    \seqmessage{api}{orch}{11. run(state) [resumes loop]}{10}
+    
+    \draw[->, thick, draw=SeqMsg] (orch |- 0, -10.5) -- ++(2, 0) -- node[right, font=\sffamily\scriptsize, text=DocText, align=left] {12. Agent resolves issues\\(passed=True)} ++(0, -1) -- (orch |- 0, -11.5);
+    
+    \seqactivate{db}{11.7}{12.3}
+    \seqmessage{orch}{db}{13. save(status='success')}{11.7}
+    \seqreturn{db}{orch}{14. OK}{12.3}
+    
+    \seqreturn{orch}{api}{15. return success state}{12.5}
+    \seqreturn{api}{user}{16. 200 OK (final draft)}{13.5}
+
+\end{tikzpicture}
+\end{document}

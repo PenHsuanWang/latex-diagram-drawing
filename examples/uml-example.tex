@@ -1,0 +1,70 @@
+\documentclass[margin=20pt]{standalone}
+\usepackage{../modern-uml-style}
+
+\begin{document}
+\begin{tikzpicture}[node distance=2.5cm and 3cm, auto]
+
+    % --- Nodes ---
+    \node[uml_class] (OrchestratorState) {
+        \textbf{OrchestratorState}
+        \nodepart{two}
+        - session\_id: str \\
+        - task: str \\
+        - status: str \\
+        - iteration\_count: int \\
+        - max\_iterations: int \\
+        - current\_draft: str \\
+        - enable\_hitl: bool \\
+        - draft\_history: list[str]
+        \nodepart{three}
+        + to\_dict(): dict \\
+        + from\_dict(data: dict): OrchestratorState
+    };
+
+    \node[uml_class, right=4cm of OrchestratorState] (CritiqueResult) {
+        \textbf{CritiqueResult}
+        \nodepart{two}
+        - passed: bool \\
+        - issues: list[str] \\
+        - revision\_notes: str \\
+        - confidence\_score: float
+        \nodepart{three}
+        + to\_dict(): dict
+    };
+
+    \node[uml_class, below=2cm of OrchestratorState] (AgentSession) {
+        \textbf{AgentSession}
+        \nodepart{two}
+        - agent\_id: str \\
+        - messages: list[dict]
+        \nodepart{three}
+        + append\_message(role: str, content: Any) \\
+        + get\_history(): list[dict]
+    };
+
+    \node[uml_interface, right=4cm of AgentSession] (CheckpointerPort) {
+        \textbf{<<Protocol>>} \\ \textbf{CheckpointerPort}
+        \nodepart{two}
+        \nodepart{three}
+        + save(state: OrchestratorState) \\
+        + get(session\_id: str): OrchestratorState \\
+        + delete(session\_id: str) \\
+        + list\_paused(): list[str]
+    };
+
+    \node[uml_interface, below=1.5cm of CheckpointerPort] (EpisodicMemoryPort) {
+        \textbf{<<Protocol>>} \\ \textbf{EpisodicMemoryPort}
+        \nodepart{two}
+        \nodepart{three}
+        + store\_episode(session\_id, iteration, ...) \\
+        + query\_similar(query, n\_results, ...)
+    };
+
+    % --- Relations ---
+    \draw[uml_compose] (OrchestratorState.east) -- node[above] {critique\_result} (CritiqueResult.west);
+    \draw[uml_compose] (OrchestratorState.south east) -- node[below, sloped] {critique\_history} (CritiqueResult.south west);
+    
+    \draw[uml_depend] (CheckpointerPort.north) -- node[right] {persists} (OrchestratorState.south);
+
+\end{tikzpicture}
+\end{document}

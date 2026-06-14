@@ -1,0 +1,45 @@
+\documentclass[margin=20pt]{standalone}
+\usepackage{../modern-c4-style}
+
+\begin{document}
+\begin{tikzpicture}[auto, >=stealth]
+
+    % --- Nodes ---
+    \node[c4_person] (user) at (0, 0) {User / Client \\ \normalfont\scriptsize Triggers Task};
+
+    \node[c4_system] (orchestrator) at (6, 0) {Orchestrator Service \\ \normalfont\scriptsize State Machine \& Router};
+
+    \node[c4_database] (checkpointer) at (6, 4.5) {Checkpointer \\ \normalfont\scriptsize PostgreSQL (asyncpg)};
+
+    \node[c4_database] (vectordb) at (6, -4.5) {Episodic Memory \\ \normalfont\scriptsize Vector DB (pgvector)};
+
+    \node[c4_container] (generator) at (15, 2.5) {Generator Agent \\ \normalfont\scriptsize ReAct Loop Workspace};
+
+    \node[c4_container] (critique) at (15, -2.5) {Critique Agent \\ \normalfont\scriptsize ReAct Loop Workspace};
+
+    \node[c4_external] (kb) at (22, 0) {Knowledge Base \\ \normalfont\scriptsize Local Documents};
+
+    % --- Relations ---
+    \draw[c4_rel] (user) -- node[above] {(1) Submit Task} (orchestrator);
+
+    \draw[c4_rel] (orchestrator.north) -- node[right, align=left] {Checkpoint\\State} (checkpointer.south);
+    
+    \draw[c4_rel] (orchestrator.south) -- node[right, align=left] {(7) Log Error Episode\\(if failed)} (vectordb.north);
+
+    % Orchestrator and Generator
+    \draw[c4_rel] (orchestrator.40) edge[bend left=8] node[above, sloped] {(2) Inject Task \& Revision Notes} (generator.160);
+    \draw[c4_rel] (generator.200) edge[bend left=8] node[below, sloped] {(3) Yield Clean Draft (No ReAct Traces)} (orchestrator.10);
+
+    % Orchestrator and Critique
+    \draw[c4_rel] (orchestrator.-10) edge[bend left=8] node[above, sloped] {(4) Inject Task \& Pure Draft} (critique.160);
+    \draw[c4_rel] (critique.200) edge[bend left=8] node[below, sloped] {(6) Yield CritiqueResult JSON} (orchestrator.-40);
+
+    % Critique and VectorDB
+    \draw[c4_rel] (critique.south) |- node[below, near end] {(5) Retrieve Error Patterns} (vectordb.east);
+
+    % Agents and KB
+    \draw[c4_rel] (generator.east) -| node[above, near start] {Reads Docs} (kb.north);
+    \draw[c4_rel] (critique.east) -| node[below, near start] {Reads Docs} (kb.south);
+
+\end{tikzpicture}
+\end{document}
