@@ -9,6 +9,14 @@ This repository provides a collection of modern, professional, and version-contr
 - **UML Class Diagrams**: Professional UML 2.0 style class diagrams with multi-part nodes.
 - **Beamer Slides**: Minimalist and modern presentation slides.
 
+## Example Output
+
+### C4 Architecture Diagram
+![C4 Diagram Preview](examples/c4-example.png)
+
+### Sequence Diagram
+![Sequence Diagram Preview](examples/sequence-example.png)
+
 ## 1. Getting Started
 
 Before writing your LaTeX code, review the syntax rules, available macros, node styles, and code examples found in [diagram-templates.md](diagram-templates.md).
@@ -32,3 +40,28 @@ Before writing your LaTeX code, review the syntax rules, available macros, node 
    ```
 2. If the document includes complex references or table of contents, run the command twice.
 3. The output will be a high-quality `.pdf` file.
+
+## 4. Beginner's Guide: Compiling an Example
+
+If you are new to LaTeX, follow these steps to compile the included examples (C4 or Sequence Diagram):
+
+1.  **Open your Terminal** (or Command Prompt).
+2.  **Navigate to the examples folder**:
+    ```bash
+    cd examples
+    ```
+3.  **Run the compilation command** for the example you want to build:
+    - To build the C4 Architecture Diagram:
+      ```bash
+      pdflatex -interaction=nonstopmode c4-example.tex
+      ```
+    - To build the Sequence Diagram:
+      ```bash
+      pdflatex -interaction=nonstopmode sequence-example.tex
+      ```
+4.  **Check the output**:
+    - Once the command finishes, look for `c4-example.pdf` or `sequence-example.pdf` in the same `examples` folder.
+    - Open the generated PDF to see your architectural or sequence diagram!
+
+*Note: Ensure you have a LaTeX distribution (like TeX Live, MiKTeX, or MacTeX) installed on your system.*
+
